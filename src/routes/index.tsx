@@ -456,10 +456,21 @@ function Index() {
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: 320, height: 240, facingMode: "user" },
-        audio: false,
-      });
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw Object.assign(new Error("no-media"), { name: "NoMedia" });
+      }
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: "user" },
+          audio: false,
+        });
+      } catch (first) {
+        const n = (first as { name?: string })?.name;
+        if (n === "NotAllowedError" || n === "SecurityError") throw first;
+        // Retry with the simplest request (some cameras reject size/facing hints)
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      }
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -467,7 +478,18 @@ function Index() {
       }
       setCamOn(true);
     } catch (e) {
-      setCamError(e instanceof Error ? e.message : "Camera unavailable");
+      const n = (e as { name?: string })?.name;
+      const msg =
+        n === "NotAllowedError" || n === "SecurityError"
+          ? "Camera blocked. Tap the 🔒 lock icon next to the web address, allow Camera, then press Turn on camera again. If you're inside the editor preview, open the app in its own tab."
+          : n === "NotFoundError" || n === "OverconstrainedError"
+          ? "No camera found on this device. Plug in or enable a camera and try again."
+          : n === "NotReadableError" || n === "AbortError"
+          ? "Your camera is being used by another app or tab (like Zoom, Meet or Camera). Close it and try again."
+          : n === "NoMedia"
+          ? "This browser can't use the camera here. Open the app in Chrome, Edge or Safari over https."
+          : "Camera couldn't start. Reload the page and try again.";
+      setCamError(msg);
       setCamOn(false);
     }
   }, [profile]);
