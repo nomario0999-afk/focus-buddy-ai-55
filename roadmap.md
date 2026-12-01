@@ -16,3 +16,5 @@
 - Credits line: done
 - Night theme: done
 - Notify schools/colleges about online exams: todo (needs clarification: email list?)
+- Ambient background now shows as soon as the camera is enabled, not only while the timer runs
+- "AI monitoring" and "Record session snapshots" checkboxes removed; monitoring and snapshots always on

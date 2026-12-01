@@ -175,7 +175,7 @@ function Index() {
   const streamRef = useRef<MediaStream | null>(null);
   const [camOn, setCamOn] = useState(false);
   const [camError, setCamError] = useState<string | null>(null);
-  const [monitoring, setMonitoring] = useState(true);
+  const monitoring = true;
   const [lastCheck, setLastCheck] = useState<{
     focused: boolean;
     reason: string;
@@ -195,7 +195,7 @@ function Index() {
   const distractionsRef = useRef(0);
   const summarizedRef = useRef(false);
   const framesRef = useRef<string[]>([]);
-  const [recordEnabled, setRecordEnabled] = useState(false);
+  const recordEnabled = true;
 
   // Study context + tutor chat
   const [grade, setGrade] = useState("");
@@ -598,11 +598,11 @@ function Index() {
       checkingRef.current = false;
       setIsChecking(false);
     }
-  }, [captureFrame, runCheck, beep, speak, mode, resetStreak, recordEnabled]);
+  }, [captureFrame, runCheck, beep, speak, mode, resetStreak]);
 
   // Interval: run check every 20s while focused session is running and cam on
   // Keeps checking while paused by a warning, so the final warning and session end still happen.
-  const watching = camOn && monitoring && mode === "focus" && (running || warningLevel === 1 || warningLevel === 2);
+  const watching = camOn && mode === "focus" && (running || warningLevel === 1 || warningLevel === 2);
   const doCheckRef = useRef(doFocusCheck);
   doCheckRef.current = doFocusCheck;
   useEffect(() => {
@@ -662,7 +662,7 @@ function Index() {
     checksRef.current = 0;
     distractionsRef.current = 0;
     framesRef.current = [];
-  }, [chat, subject, grade, streak, runSummarize, saveHistory, recordEnabled, focusMinutes]);
+  }, [chat, subject, grade, streak, runSummarize, saveHistory, focusMinutes]);
 
   useEffect(() => {
     if (mode !== "focus") return;
@@ -685,8 +685,8 @@ function Index() {
       : { title: "Streak lost", body: "The session ended and your streak was reset to 0. Try again!" };
 
   return (
-    <div className={`min-h-screen text-foreground ${running ? "" : "bg-background"}`}>
-      {running && <SessionBackdrop />}
+    <div className={`min-h-screen text-foreground ${running || camOn ? "" : "bg-background"}`}>
+      {(running || camOn) && <SessionBackdrop />}
       {/* Nav */}
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <div className="flex items-center gap-2">
@@ -881,7 +881,7 @@ function Index() {
                   <div className="min-w-[160px]">
                     <div className="text-sm font-bold">🤖 Foco is watching</div>
                     <div className="mt-1 text-xs text-muted-foreground">
-                      AI checks your webcam every 20s during focus sessions and
+                      AI checks your webcam every 10s during focus sessions and
                       pauses the timer if you're distracted.
                     </div>
                     {lastCheck && (
@@ -903,28 +903,12 @@ function Index() {
                     </button>
                   ) : (
                     <>
-                      <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                        <input
-                          type="checkbox"
-                          checked={monitoring}
-                          onChange={(e) => setMonitoring(e.target.checked)}
-                        />
-                        AI monitoring
-                      </label>
-                      <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                        <input
-                          type="checkbox"
-                          checked={recordEnabled}
-                          onChange={(e) => setRecordEnabled(e.target.checked)}
-                        />
-                        Record session snapshots
-                      </label>
-                      <button
-                        onClick={stopCam}
-                        className="rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold hover:bg-accent"
-                      >
-                        Stop camera
-                      </button>
+                  <button
+                    onClick={stopCam}
+                    className="rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold hover:bg-accent"
+                  >
+                    Stop camera
+                  </button>
                     </>
                   )}
                 </div>
