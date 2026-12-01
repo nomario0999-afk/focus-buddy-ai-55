@@ -12,6 +12,7 @@ import ConsentGate from "@/components/ConsentGate";
 import CreditsPanel from "@/components/CreditsPanel";
 import FeedbackBox from "@/components/FeedbackBox";
 import FocuserVideo from "@/components/FocuserVideo";
+import SessionBackdrop from "@/components/SessionBackdrop";
 import GkChallenges from "@/components/GkChallenges";
 import QuizJourney from "@/components/QuizJourney";
 import { fmtAmount, isOwnerName } from "@/lib/owners";
@@ -662,7 +663,8 @@ function Index() {
       : { title: "Streak lost", body: "The session ended and your streak was reset to 0. Try again!" };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className={`min-h-screen text-foreground ${running ? "" : "bg-background"}`}>
+      {running && <SessionBackdrop />}
       {/* Nav */}
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <div className="flex items-center gap-2">
