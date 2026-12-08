@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { isOwnerName, UNLIMITED } from "@/lib/owners";
 import { track } from "@/lib/track";
 import { forgetPerson } from "@/lib/owner-sync.functions";
+import { complimentaryCreditBalance, hasComplimentaryStudy } from "@/lib/complimentary-study";
 
 export type ThemeKey = "auto" | "kids" | "teen" | "adult" | "elder";
 
@@ -33,6 +34,8 @@ export type Profile = {
   consent: Consent | null;
   /** Salted SHA-256 hash of the account password (never the password itself). */
   passwordHash?: string;
+  /** Tracks the one-time on-device complimentary credit grant, not authorization. */
+  complimentaryGrantApplied?: boolean;
 };
 
 export type HistoryEntry = {
@@ -123,15 +126,16 @@ export function normalize(p: Profile): Profile {
     year: p.year ?? "",
     avatar: p.avatar || AVATARS[0],
     createdAt: p.createdAt ?? Date.now(),
-    credits: owner ? UNLIMITED : typeof p.credits === "number" ? p.credits : MONTHLY_FREE_CREDITS,
-    creditsPeriod: p.creditsPeriod || currentPeriod(),
-    subscribed: owner ? true : Boolean(p.subscribed),
+    credits: owner ? UNLIMITED : complimentaryCreditBalance(p.id, typeof p.credits === "number" ? p.credits : MONTHLY_FREE_CREDITS, Boolean(p.complimentaryGrantApplied)),
+    creditsPeriod: hasComplimentaryStudy(p.id) && !p.complimentaryGrantApplied ? currentPeriod() : p.creditsPeriod || currentPeriod(),
+    subscribed: owner || hasComplimentaryStudy(p.id) ? true : Boolean(p.subscribed),
     streak: owner ? UNLIMITED : p.streak ?? 0,
     bestStreak: owner ? UNLIMITED : p.bestStreak ?? p.streak ?? 0,
     theme: p.theme ?? "auto",
     role: p.role === "teacher" ? "teacher" : "student",
     consent: p.consent ?? null,
     passwordHash: p.passwordHash,
+    complimentaryGrantApplied: hasComplimentaryStudy(p.id) || Boolean(p.complimentaryGrantApplied),
   };
 }
 

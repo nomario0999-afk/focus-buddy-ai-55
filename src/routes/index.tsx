@@ -13,9 +13,12 @@ import CreditsPanel from "@/components/CreditsPanel";
 import FeedbackBox from "@/components/FeedbackBox";
 import FocuserVideo from "@/components/FocuserVideo";
 import SessionBackdrop from "@/components/SessionBackdrop";
+import SessionBackgroundPicker from "@/components/SessionBackgroundPicker";
+import { canChangeSessionBackground, isSessionBackground, type SessionBackground } from "@/lib/session-backgrounds";
 import GkChallenges from "@/components/GkChallenges";
 import QuizJourney from "@/components/QuizJourney";
 import { fmtAmount, isOwnerName } from "@/lib/owners";
+import { hasComplimentaryStudy } from "@/lib/complimentary-study";
 import { useGameUnlocks } from "@/lib/game-unlocks";
 import ExpandableCards, { type CardItem } from "@/components/ExpandableCards";
 import {
@@ -139,6 +142,17 @@ function Index() {
   const [secondsLeft, setSecondsLeft] = useState(DURATIONS.focus);
   const [running, setRunning] = useState(false);
   const [sessions, setSessions] = useState(0);
+  const [sessionBackground, setSessionBackground] = useState<SessionBackground>("night");
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("focuser.sessionBackground");
+      if (isSessionBackground(saved)) setSessionBackground(saved);
+    } catch { /* Storage is optional. */ }
+  }, []);
+  const changeSessionBackground = (value: SessionBackground) => {
+    setSessionBackground(value);
+    try { localStorage.setItem("focuser.sessionBackground", value); } catch { /* Storage is optional. */ }
+  };
 
   // ── Profiles (multi-user), credits, consent, themes ──
   const { profiles, active: profile, ready: profilesReady, setActiveId, addProfile, updateProfile, patchActive, removeProfile } = useProfiles();
@@ -156,6 +170,7 @@ function Index() {
   const resetStreak = useCallback(() => { patchActive({ streak: 0 }); }, [patchActive]);
   const addCredits = useCallback((n: number) => {
     if (!profile) return;
+    if (n < 0 && hasComplimentaryStudy(profile.id)) return;
     patchActive({ credits: Math.max(0, profile.credits + n) });
   }, [profile, patchActive]);
 
@@ -335,7 +350,7 @@ function Index() {
     const q = (spokenQuestion ?? question).trim();
     if (!q || askLoading || voiceBusyRef.current) return;
     // The tutor is only ever blocked by one thing: running out of Focolara.
-    if (profile && profile.credits < 1) {
+    if (profile && !hasComplimentaryStudy(profile.id) && profile.credits < 1) {
       setAskError("You're out of Focolara — earn more through quizzes or focus streaks, or wait for your monthly refill.");
       return;
     }
@@ -686,7 +701,7 @@ function Index() {
 
   return (
     <div className={`min-h-screen text-foreground ${running || camOn ? "" : "bg-background"}`}>
-      {(running || camOn) && <SessionBackdrop />}
+      {(running || camOn) && <SessionBackdrop background={sessionBackground} />}
       {/* Nav */}
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <div className="flex items-center gap-2">
@@ -857,6 +872,10 @@ function Index() {
                 🔥 Streak {fmtAmount(streak)}
               </div>
             </div>
+
+            {mode === "focus" && canChangeSessionBackground(focusMinutes) && (
+              <SessionBackgroundPicker value={sessionBackground} onChange={changeSessionBackground} />
+            )}
 
             {/* Webcam focus monitor */}
             <div className="mt-4 w-full rounded-2xl border border-border bg-muted/40 p-4">
@@ -1050,7 +1069,7 @@ function Index() {
                 onChange={(e) => setQuestion(e.target.value.slice(0, 2000))}
                 placeholder="Ask Foco a question…"
                 disabled={askLoading}
-                className="flex-1 rounded-full border border-border bg-background px-4 py-2 text-sm outline-none focus:border-primary disabled:opacity-60"
+                className="min-w-0 flex-1 rounded-full border border-border bg-background px-4 py-2 text-sm outline-none focus:border-primary disabled:opacity-60"
               />
               <button
                 type="button"

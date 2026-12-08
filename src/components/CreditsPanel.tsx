@@ -3,6 +3,7 @@ import {
   type Profile,
 } from "@/lib/profiles";
 import { fmtAmount, isOwnerName } from "@/lib/owners";
+import { hasComplimentaryStudy } from "@/lib/complimentary-study";
 
 export default function CreditsPanel({
   profile,
@@ -10,6 +11,7 @@ export default function CreditsPanel({
   profile: Profile;
 }) {
   const owner = isOwnerName(profile.name);
+  const complimentary = hasComplimentaryStudy(profile.id);
   const pct = owner ? 100 : Math.max(0, Math.min(100, (profile.credits / (profile.subscribed ? MONTHLY_PRO_CREDITS : MONTHLY_FREE_CREDITS)) * 100));
   return (
     <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)] md:p-8">
@@ -17,12 +19,12 @@ export default function CreditsPanel({
         <div>
           <h2 className="text-2xl font-bold tracking-tight">🪙 Your {CURRENCY}</h2>
           <p className="text-sm text-muted-foreground">
-            1 {CURRENCY} per question to Foco · +{STREAK_BONUS_CREDITS} for every streak · +{GAME_WIN_CREDITS} per game won.
+            {complimentary ? "Complimentary Foco questions" : `1 ${CURRENCY} per question to Foco`} · +{STREAK_BONUS_CREDITS} for every streak · +{GAME_WIN_CREDITS} per game won.
           </p>
         </div>
         <div className="text-right">
           <div className="text-3xl font-black tabular-nums">{fmtAmount(profile.credits)}</div>
-          <div className="text-xs text-muted-foreground">{owner ? "👑 Owner — unlimited" : profile.subscribed ? "Pro plan" : "Free plan"}</div>
+          <div className="text-xs text-muted-foreground">{owner ? "👑 Owner — unlimited" : complimentary ? "Complimentary Pro" : profile.subscribed ? "Pro plan" : "Free plan"}</div>
         </div>
       </div>
 
@@ -43,16 +45,16 @@ export default function CreditsPanel({
         </div>
         <div className="rounded-2xl bg-muted/50 p-3 text-sm">
           <div className="font-bold">❓ Questions</div>
-          <div className="text-xs text-muted-foreground">−1 {CURRENCY} per question to the AI tutor.</div>
+          <div className="text-xs text-muted-foreground">{complimentary ? "Free — no Focolara deducted." : `−1 ${CURRENCY} per question to the AI tutor.`}</div>
         </div>
       </div>
 
       {profile.subscribed ? (
         <div className="mt-4 rounded-2xl border border-border p-4 text-sm">
-          <span className="font-bold">✅ Focuser Pro active</span> — {MONTHLY_PRO_CREDITS.toLocaleString()} {CURRENCY} per month.
-          <p className="mt-2 text-xs text-muted-foreground">
+          <span className="font-bold">{complimentary ? "✅ Complimentary Focuser Pro active" : "✅ Focuser Pro active"}</span> — {MONTHLY_PRO_CREDITS.toLocaleString()} {CURRENCY} per month.
+          {!complimentary && <p className="mt-2 text-xs text-muted-foreground">
             No refunds on cancel: your payment is not returned and {CURRENCY} already given is never refunded or taken back.
-          </p>
+          </p>}
         </div>
       ) : null}
     </div>

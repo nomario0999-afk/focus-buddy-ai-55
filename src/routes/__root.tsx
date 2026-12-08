@@ -91,8 +91,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "twitter:title", content: "Focuser — AI Study Buddy for Every Student" },
       { name: "twitter:description", content: "Focus. Learn. Grow. AI-powered focus coaching, smart Pomodoro sessions, and personalized study plans for students." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/c8073174-cf1c-48f5-9293-a02d013c0606/id-preview-618d7e13--ff010c07-95fe-47da-a255-fb22aeba7802.lovable.app-1784703391154.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/c8073174-cf1c-48f5-9293-a02d013c0606/id-preview-618d7e13--ff010c07-95fe-47da-a255-fb22aeba7802.lovable.app-1784703391154.png" },
     ],
     links: [
       {

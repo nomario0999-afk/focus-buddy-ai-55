@@ -235,92 +235,31 @@ body {
     radial-gradient(42rem 30rem at 50% 105%, oklch(0.35 0.12 262 / 0.35), transparent 60%);
 }
 
-/* ── Focus-session ambience: shown behind the app while the timer is running ── */
+/* Session background roles stay separate from the app's readable foreground. */
+:root {
+  --session-night: linear-gradient(145deg, oklch(0.15 0.04 260), oklch(0.28 0.09 250), oklch(0.19 0.06 50));
+  --session-ocean: linear-gradient(155deg, oklch(0.16 0.04 230), oklch(0.32 0.08 210), oklch(0.21 0.05 255));
+  --session-forest: linear-gradient(145deg, oklch(0.16 0.03 155), oklch(0.3 0.06 160), oklch(0.2 0.04 110));
+  --session-grid-base: oklch(0.18 0.01 250);
+  --session-grid-line: oklch(0.55 0.03 250 / 0.16);
+}
 .session-bg {
   position: fixed;
   inset: 0;
   z-index: -10;
-  overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(120% 80% at 50% 0%, oklch(0.24 0.09 258 / 0.95), transparent 70%),
-    linear-gradient(180deg, oklch(0.13 0.04 260), oklch(0.17 0.05 262));
+  background-size: 180% 180%;
+  animation: session-flow 35s ease-in-out infinite alternate;
 }
-
-.session-glow {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(70px);
-  will-change: transform;
+.session-surface-night { background-image: var(--session-night); }
+.session-surface-ocean { background-image: var(--session-ocean); }
+.session-surface-forest { background-image: var(--session-forest); }
+.session-surface-grid {
+  background-color: var(--session-grid-base);
+  background-image: linear-gradient(var(--session-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--session-grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  animation: none;
 }
-
-.session-glow-a {
-  width: 44rem;
-  height: 44rem;
-  left: -12rem;
-  top: -14rem;
-  background: radial-gradient(circle, oklch(0.6 0.19 255 / 0.5), transparent 65%);
-  animation: session-drift-a 20s ease-in-out infinite;
-}
-
-.session-glow-b {
-  width: 38rem;
-  height: 38rem;
-  right: -10rem;
-  top: 20%;
-  background: radial-gradient(circle, oklch(0.72 0.18 50 / 0.34), transparent 65%);
-  animation: session-drift-b 26s ease-in-out infinite;
-}
-
-.session-glow-c {
-  width: 46rem;
-  height: 46rem;
-  left: 25%;
-  bottom: -20rem;
-  background: radial-gradient(circle, oklch(0.4 0.14 262 / 0.55), transparent 65%);
-  animation: session-drift-a 32s ease-in-out infinite reverse;
-}
-
-.session-ring {
-  position: absolute;
-  inset: -40% -20%;
-  background: conic-gradient(from 0deg, transparent 0 55%, oklch(0.72 0.18 50 / 0.1) 70%, transparent 85%);
-  animation: session-spin 48s linear infinite;
-}
-
-.session-dot {
-  position: absolute;
-  bottom: -6vh;
-  border-radius: 9999px;
-  background: oklch(0.92 0.05 250 / 0.75);
-  box-shadow: 0 0 12px oklch(0.8 0.1 250 / 0.6);
-  animation: session-rise linear infinite;
-}
-
-.session-scrim {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(120% 90% at 50% 45%, transparent 35%, oklch(0.1 0.03 260 / 0.6));
-}
-
-@keyframes session-drift-a {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(6rem, 4rem, 0) scale(1.12); }
-}
-@keyframes session-drift-b {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
-  50% { transform: translate3d(-5rem, 6rem, 0) scale(0.92); }
-}
-@keyframes session-spin {
-  to { transform: rotate(360deg); }
-}
-@keyframes session-rise {
-  0% { transform: translateY(0) scale(0.6); opacity: 0; }
-  12% { opacity: 0.85; }
-  85% { opacity: 0.45; }
-  100% { transform: translateY(-108vh) scale(1); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .session-glow, .session-ring, .session-dot { animation: none; }
-}
+.session-swatch { display: inline-block; width: 22px; height: 22px; border-radius: 4px; border: 1px solid var(--border); flex-shrink: 0; }
+@keyframes session-flow { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+@media (prefers-reduced-motion: reduce) { .session-bg { animation: none; } }

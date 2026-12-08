@@ -1,4 +1,6 @@
 # Focuser — open tasks
+- Changeable backgrounds for focus sessions of 25 minutes or more: done; tested with a running camera-enabled timer, saved preference, phone and desktop layouts
+- Yusuf: existing device profile gets a one-time 999999-credit grant and complimentary Pro/AI on reopening the updated app; tested a real 2+2 reply with no deduction. Others retain AI. Continuous AI service availability cannot be guaranteed.
 - First-page Focuser video with sharing and download: done
 - One-minute motion-graphics ad: rendered and delivered
 - Foco voice rule: done — Foco stays silent during sessions (beeps only), speaks only when a session ends
